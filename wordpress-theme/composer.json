@@ -1,0 +1,16 @@
+{
+  "name": "WordPress Theme - Automation Blog Pro",
+  "version": "1.0.0",
+  "description": "Professional blog theme with side navigation and modern design",
+  "autoload": {
+    "psr-4": {
+      "AutomationBlog\\": "src/"
+    }
+  },
+  "require": {
+    "php": ">=7.4"
+  },
+  "scripts": {
+    "test": "phpunit"
+  }
+}

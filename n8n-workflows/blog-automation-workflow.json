@@ -1,0 +1,211 @@
+{
+  "name": "WordPress Blog Automation - Google Sheets to ChatGPT to WordPress",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerOn": "update",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        250,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2": "google_sheets_cred"
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "key": "json.status",
+              "operation": "equals",
+              "value": "pending"
+            }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "Filter - Only Pending Posts",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "action": "message",
+        "model": "gpt-4",
+        "messages": "=[\n  {\n    \"role\": \"system\",\n    \"content\": \"You are a professional blog writer. Write engaging, SEO-optimized blog posts with a clear structure including introduction, body sections, and conclusion.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"Write a comprehensive blog post about: {{$node['Google Sheets Trigger'].json.topic}}\\n\\nLength: 1500-2000 words\\nStyle: Professional and engaging\\nInclude: Introduction, at least 3 main sections, and conclusion\"\n  }\n]\n",
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 2000
+        }
+      },
+      "id": "3",
+      "name": "ChatGPT - Generate Content",
+      "type": "n8n-nodes-base.openai",
+      "typeVersion": 1,
+      "position": [
+        750,
+        300
+      ],
+      "credentials": {
+        "openAiApi": "chatgpt_api_key"
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "action": "generate",
+        "prompt": "=Relevant image for: {{$node['Google Sheets Trigger'].json.topic}}",
+        "options": {
+          "n": 3,
+          "size": "1024x768"
+        }
+      },
+      "id": "4",
+      "name": "ChatGPT - Generate Images (3x)",
+      "type": "n8n-nodes-base.openai",
+      "typeVersion": 1,
+      "position": [
+        750,
+        450
+      ],
+      "credentials": {
+        "openAiApi": "chatgpt_api_key"
+      }
+    },
+    {
+      "parameters": {
+        "url": "=http://your-wordpress-domain.com/wp-json/wp/v2/posts",
+        "authentication": "oauth2",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "={\n  \"title\": \"{{$node['Google Sheets Trigger'].json.title}}\",\n  \"content\": \"{{$node['ChatGPT - Generate Content'].json.choices[0].message.content}}\",\n  \"excerpt\": \"{{$node['Google Sheets Trigger'].json.description}}\",\n  \"status\": \"draft\",\n  \"categories\": [{{$node['Google Sheets Trigger'].json.category_id}}],\n  \"featured_media\": \"{{$node['4'].json.data[0].url}}\",\n  \"meta\": {\n    \"images\": \"{{JSON.stringify($node['4'].json.data)}}\"\n  }\n}"
+      },
+      "id": "5",
+      "name": "WordPress - Create Draft Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1000,
+        300
+      ],
+      "credentials": {
+        "oAuth2Api": "wordpress_oauth"
+      }
+    },
+    {
+      "parameters": {
+        "fields": "={\n  \"postId\": \"{{$node['WordPress - Create Draft Post'].json.id}}\",\n  \"status\": \"draft\",\n  \"generated_at\": \"{{new Date().toISOString()}}\"\n}",
+        "resource": "spreadsheet",
+        "action": "update"
+      },
+      "id": "6",
+      "name": "Google Sheets - Update Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1250,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2": "google_sheets_cred"
+      }
+    },
+    {
+      "parameters": {
+        "value": "=Post created successfully!\\nTitle: {{$node['Google Sheets Trigger'].json.title}}\\nPost ID: {{$node['WordPress - Create Draft Post'].json.id}}\\nStatus: Draft"
+      },
+      "id": "7",
+      "name": "Success Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        1250,
+        450
+      ],
+      "credentials": {
+        "slackApi": "slack_webhook"
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter - Only Pending Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter - Only Pending Posts": {
+      "main": [
+        [
+          {
+            "node": "ChatGPT - Generate Content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ChatGPT - Generate Images (3x)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChatGPT - Generate Content": {
+      "main": [
+        [
+          {
+            "node": "WordPress - Create Draft Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChatGPT - Generate Images (3x)": {
+      "main": [
+        [
+          {
+            "node": "WordPress - Create Draft Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WordPress - Create Draft Post": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Update Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Success Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

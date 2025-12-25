@@ -1,0 +1,13 @@
+{
+  "name": "Automation Blog System Plugin",
+  "version": "1.0.0",
+  "description": "Advanced automation plugin for blog system with n8n integration",
+  "autoload": {
+    "psr-4": {
+      "AutomationBlogSystem\\": "src/"
+    }
+  },
+  "require": {
+    "php": ">=7.4"
+  }
+}

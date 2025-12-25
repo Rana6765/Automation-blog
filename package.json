@@ -1,0 +1,34 @@
+{
+  "name": "Automation Blog System",
+  "version": "1.0.0",
+  "description": "Complete automation system for WordPress blog with n8n, Google Sheets, and ChatGPT integration",
+  "keywords": [
+    "wordpress",
+    "automation",
+    "n8n",
+    "chatgpt",
+    "blog",
+    "google-sheets"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "scripts": {
+    "setup": "npm install && composer install",
+    "dev": "node dev-server.js",
+    "test": "jest",
+    "build": "webpack"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "wordpress": {
+    "theme": "automation-blog-pro",
+    "plugins": [
+      "automation-blog-system"
+    ],
+    "min_version": "5.0"
+  }
+}
