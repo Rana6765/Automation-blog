@@ -650,8 +650,8 @@ Contributions welcome! Please:
 - **Documentation**: See `/docs` folder
 - **Issues**: GitHub Issues
 - **Discussions**: GitHub Discussions
-- **Email**: support@yourdomain.com
-- **Community Forum**: https://discourse.example.com
+- **Email**: info.rana012@gmail.com
+- **Community Forum**: https://calendly.com/fozle-rabbi-rana/30
 
 ---
 
